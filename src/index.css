@@ -1,8 +1,178 @@
+:root {
+  --font-body: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  --font-display: 'Rajdhani', var(--font-body);
+
+  --bg: #0B0F17;
+  --bg-elev: #111724;
+  --surface: #151C2B;
+  --surface-2: #1B2436;
+  --surface-3: #222D42;
+
+  --border: rgba(255, 255, 255, 0.07);
+  --border-strong: rgba(255, 255, 255, 0.14);
+
+  --text: #ECE8E1;
+  --text-2: #B4BCC8;
+  --muted: #7C8799;
+
+  --accent: #FF4655;
+  --accent-hover: #FF5F6C;
+  --accent-soft: rgba(255, 70, 85, 0.14);
+
+  --win: #2FE0B0;
+  --win-soft: rgba(47, 224, 176, 0.12);
+  --loss: #FF4655;
+  --loss-soft: rgba(255, 70, 85, 0.12);
+  --draw: #8B97A8;
+  --draw-soft: rgba(139, 151, 168, 0.12);
+
+  --gold: #F5C451;
+  --gold-soft: rgba(245, 196, 81, 0.14);
+  --warn: #FF9F43;
+  --warn-soft: rgba(255, 159, 67, 0.14);
+  --ally: #5AA9FF;
+  --ally-soft: rgba(90, 169, 255, 0.12);
+  --party: #2DD4BF;
+  --party-soft: rgba(45, 212, 191, 0.14);
+
+  --r-sm: 8px;
+  --r-md: 12px;
+  --r-lg: 16px;
+  --r-xl: 20px;
+
+  --shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
 html,
 body,
 #root {
   margin: 0;
   padding: 0;
   width: 100%;
-  min-height: 100vh;
+  min-height: 100%;
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-body);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow-x: hidden;
+  word-break: keep-all;
+  -webkit-tap-highlight-color: transparent;
+  line-height: 1.5;
+}
+
+button,
+input {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+}
+
+img {
+  display: block;
+  max-width: 100%;
+}
+
+.num,
+.font-display {
+  font-family: var(--font-display);
+  font-variant-numeric: tabular-nums;
+}
+
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Ambient Background */
+.app-bg {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(640px circle at 12% 8%, rgba(255, 70, 85, 0.18), transparent 62%),
+    radial-gradient(580px circle at 88% 88%, rgba(47, 224, 176, 0.10), transparent 60%),
+    var(--bg);
+}
+
+.app-bg::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  opacity: 0.035;
+  background-image:
+    linear-gradient(to right, #ffffff 1px, transparent 1px),
+    linear-gradient(to bottom, #ffffff 1px, transparent 1px);
+  background-size: 48px 48px;
+}
+
+/* Layout Container */
+.container {
+  width: 100%;
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 0 14px;
+}
+
+@media (min-width: 768px) {
+  .container {
+    padding: 0 24px;
+  }
+}
+
+/* Motion */
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes shimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.animate-rise {
+  animation: rise 0.28s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
 }
