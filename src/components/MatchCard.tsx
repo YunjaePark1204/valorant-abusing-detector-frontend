@@ -1,11 +1,12 @@
-import type { MatchParticipant, MatchSummary, ValorantAssetMap } from '../types';
+import type { MatchParticipant, MatchSummary, PlayerMemo, ValorantAssetMap } from '../types';
 import { formatRelativeTime, resolveAgent, resolveTier } from '../utils/valorantAssets';
-import { ChevronDownIcon } from './Icons';
+import { BookmarkIcon, ChevronDownIcon } from './Icons';
 
 interface ScoreboardProps {
   participants: MatchParticipant[];
   assets: ValorantAssetMap;
   highlightedPuuid: string | null;
+  getMemo: (puuid: string) => PlayerMemo | undefined;
   onSearchPlayer: (name: string, tag: string) => void;
   onJumpToDetail: (puuid: string) => void;
 }
@@ -14,6 +15,7 @@ function Scoreboard({
   participants,
   assets,
   highlightedPuuid,
+  getMemo,
   onSearchPlayer,
   onJumpToDetail,
 }: ScoreboardProps) {
@@ -42,6 +44,7 @@ function Scoreboard({
             const pTier = resolveTier(assets, p.tier, p.tierName);
             const isRepeat = !p.isTarget && !p.sameParty && p.metCount >= 2;
             const isHighlighted = highlightedPuuid === p.puuid;
+            const memo = getMemo(p.puuid);
 
             return (
               <div
@@ -82,6 +85,12 @@ function Scoreboard({
                     <span className="sb-agent-sub">
                       <span>{pAgent.name}</span>
                       {p.sameParty && <span className="party-pill">파티</span>}
+                      {memo && (
+                        <span className={`memo-badge sm tag-${memo.tag}`} title={memo.note || memo.tag}>
+                          <BookmarkIcon size={10} />
+                          <span>{memo.tag}</span>
+                        </span>
+                      )}
                     </span>
                   </div>
                 </div>
@@ -136,6 +145,7 @@ interface MatchCardProps {
   assets: ValorantAssetMap;
   isExpanded: boolean;
   highlightedPuuid: string | null;
+  getMemo: (puuid: string) => PlayerMemo | undefined;
   onToggle: (matchId: string) => void;
   onSearchPlayer: (name: string, tag: string) => void;
   onJumpToDetail: (puuid: string) => void;
@@ -146,6 +156,7 @@ export function MatchCard({
   assets,
   isExpanded,
   highlightedPuuid,
+  getMemo,
   onToggle,
   onSearchPlayer,
   onJumpToDetail,
@@ -195,7 +206,7 @@ export function MatchCard({
 
           <div className="match-badges-line">
             {match.suspectCount > 0 && (
-              <span className="m-badge suspect">의심 {match.suspectCount}명</span>
+              <span className="m-badge suspect">특이 {match.suspectCount}명</span>
             )}
             {match.repeatCount > 0 && (
               <span className="m-badge repeat">재조우 {match.repeatCount}명</span>
@@ -248,6 +259,7 @@ export function MatchCard({
           participants={participants}
           assets={assets}
           highlightedPuuid={highlightedPuuid}
+          getMemo={getMemo}
           onSearchPlayer={onSearchPlayer}
           onJumpToDetail={onJumpToDetail}
         />

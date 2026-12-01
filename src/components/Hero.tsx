@@ -1,5 +1,5 @@
 import type { RecentSearch } from '../hooks/useRecentSearches';
-import { CrosshairIcon, RepeatIcon, SwordsIcon } from './Icons';
+import { CrosshairIcon, RepeatIcon, SwordsIcon, TrophyIcon } from './Icons';
 import { RecentSearches } from './RecentSearches';
 import { SearchBar } from './SearchBar';
 
@@ -12,6 +12,7 @@ interface HeroProps {
   onSelectRecent: (name: string, tag: string) => void;
   onRemoveRecent: (name: string, tag: string) => void;
   onClearRecent: () => void;
+  onOpenLeaderboard: () => void;
 }
 
 export function Hero({
@@ -23,6 +24,7 @@ export function Hero({
   onSelectRecent,
   onRemoveRecent,
   onClearRecent,
+  onOpenLeaderboard,
 }: HeroProps) {
   return (
     <section className="hero animate-rise">
@@ -38,7 +40,7 @@ export function Hero({
       </h1>
 
       <p className="hero-subtitle">
-        매치별 10인 스코어보드부터 반복 조우 · 파티 구분 · 경쟁전 정밀 통계까지 한 번에 확인하세요.
+        매치별 10인 스코어보드부터 반복 조우 · 파티 구분 · 이전 닉네임 추적까지 한 번에 확인하세요.
       </p>
 
       <div className="hero-search-box">
@@ -56,6 +58,17 @@ export function Hero({
           onRemove={onRemoveRecent}
           onClear={onClearRecent}
         />
+
+        <div className="hero-cta-row">
+          <button
+            type="button"
+            className="hero-lb-btn"
+            onClick={onOpenLeaderboard}
+          >
+            <TrophyIcon size={16} />
+            <span>KR · AP 상위 리더보드 보기</span>
+          </button>
+        </div>
       </div>
 
       <div className="hero-features">
@@ -75,7 +88,7 @@ export function Hero({
           </div>
           <h2 className="feature-title">반복 조우 · 파티 자동 구분</h2>
           <p className="feature-desc">
-            같은 파티원은 걸러내고 솔로큐에서 반복 매칭된 유저와 승패 편향 · 연속 큐 패턴을 분석합니다.
+            같은 파티원은 걸러내고 솔로큐에서 반복 매칭된 유저와 승률 편향 · 재매칭 간격을 분석합니다.
           </p>
         </article>
 
@@ -83,9 +96,9 @@ export function Hero({
           <div className="feature-icon">
             <CrosshairIcon size={20} />
           </div>
-          <h2 className="feature-title">경쟁전 기준 정밀 분석</h2>
+          <h2 className="feature-title">이전 닉네임 · 경쟁전 정밀 분석</h2>
           <p className="feature-desc">
-            데스매치 오탐 없이 경쟁전 기록만 누적 조회하며 요원 · 맵별 개인 성과까지 함께 제공합니다.
+            데스매치 오탐 없이 경쟁전 기록을 누적 조회하고 스냅샷 기반 이전 닉네임 이력과 요원·맵 통계를 제공합니다.
           </p>
         </article>
       </div>

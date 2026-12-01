@@ -4,6 +4,7 @@ export interface AccountInfo {
   tag: string;
   region?: string;
   account_level?: number;
+  previousNames?: string[];
 }
 
 export interface MatchParticipant {
@@ -59,11 +60,14 @@ export interface PlayerEncounter {
   map: string;
   mode: string;
   gameStart: number;
+  gameLength?: number;
   roundsWon: number;
   roundsLost: number;
   targetResult: string;
   relation: '아군' | '적군';
   sameParty: boolean;
+  targetPartyId?: string;
+  theirPartyId?: string;
   theirAgent: string;
   theirAgentId?: string;
   theirTier: string;
@@ -71,8 +75,10 @@ export interface PlayerEncounter {
   theirDeaths: number;
   theirAssists: number;
   theirAcs: number;
+  theirDamage?: number;
   targetAgent: string;
   targetKda: string;
+  gapMinutes?: number;
 }
 
 export interface PlayerStat {
@@ -80,6 +86,7 @@ export interface PlayerStat {
   name: string;
   gameName: string;
   tagLine: string;
+  previousNames?: string[];
   latestTier: string;
   met: number;
   soloMet: number;
@@ -128,6 +135,7 @@ export interface MatchResult {
   matchesCount: number;
   modeFilter: string;
   abusingDetected: boolean;
+  targetPreviousNames?: string[];
   summary: OverallSummary;
   details: string[] | null;
   players: PlayerStat[] | null;
@@ -137,6 +145,37 @@ export interface MatchResult {
   hasMore?: boolean;
   rateLimited?: boolean;
   warning?: string;
+}
+
+export type LeaderboardRegion = 'kr' | 'ap' | 'na' | 'eu' | 'br' | 'latam';
+
+export interface LeaderboardPlayer {
+  rank: number;
+  puuid: string;
+  name: string;
+  tag: string;
+  isAnonymized: boolean;
+  tier: number;
+  rr: number;
+  wins: number;
+  previousNames?: string[];
+}
+
+export interface LeaderboardResponse {
+  region: string;
+  updatedAt: string;
+  totalCount: number;
+  players: LeaderboardPlayer[];
+}
+
+export type MemoTag = '주의' | '관심' | '듀오' | '메모';
+
+export interface PlayerMemo {
+  puuid: string;
+  latestName: string;
+  tag: MemoTag;
+  note: string;
+  updatedAt: number;
 }
 
 export interface AgentAsset {

@@ -1,6 +1,13 @@
-import type { PlayerEncounter, PlayerStat, ValorantAssetMap } from '../types';
-import { formatDateTime, resolveAgent } from '../utils/valorantAssets';
-import { CheckIcon, ChevronDownIcon, CopyIcon, SearchIcon } from './Icons';
+import type { PlayerEncounter, PlayerMemo, PlayerStat, ValorantAssetMap } from '../types';
+import { formatDateTime, resolveAgent, RIOT_SUPPORT_URL } from '../utils/valorantAssets';
+import {
+  BookmarkIcon,
+  CheckIcon,
+  ChevronDownIcon,
+  CopyIcon,
+  ExternalLinkIcon,
+  SearchIcon,
+} from './Icons';
 
 interface EncounterListProps {
   player: PlayerStat;
@@ -29,14 +36,25 @@ function EncounterList({
             </span>
           )}
         </div>
-        <button
-          type="button"
-          className="btn-ghost-sm"
-          onClick={() => onCopyReport(player)}
-        >
-          {isCopied ? <CheckIcon size={14} /> : <CopyIcon size={14} />}
-          <span>{isCopied ? '복사됨 ✓' : '매치 내역 복사'}</span>
-        </button>
+        <div className="encounter-list-actions">
+          <button
+            type="button"
+            className="btn-ghost-sm"
+            onClick={() => onCopyReport(player)}
+          >
+            {isCopied ? <CheckIcon size={14} /> : <CopyIcon size={14} />}
+            <span>{isCopied ? '복사됨 ✓' : '신고 리포트 복사'}</span>
+          </button>
+          <a
+            href={RIOT_SUPPORT_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="btn-ghost-sm support-link-btn"
+          >
+            <span>라이엇 1:1 문의</span>
+            <ExternalLinkIcon size={13} />
+          </a>
+        </div>
       </div>
 
       <div className="encounter-grid">
@@ -57,9 +75,19 @@ function EncounterList({
                   <span className={`enc-rel-badge ${enc.relation === '아군' ? 'ally' : 'enemy'}`}>
                     {enc.relation}
                   </span>
-                  {enc.sameParty && <span className="party-pill">파티</span>}
+                  {enc.sameParty ? (
+                    <span className="party-pill">파티</span>
+                  ) : (
+                    <span className="solo-pill">솔로</span>
+                  )}
                 </div>
               </div>
+
+              {enc.gapMinutes != null && (
+                <div className="enc-gap-row">
+                  <span className="enc-gap-chip num">+{enc.gapMinutes}분 뒤 재매칭</span>
+                </div>
+              )}
 
               <div className="enc-map-row">
                 <strong>{enc.map}</strong>
@@ -82,6 +110,7 @@ function EncounterList({
                 <span className="enc-their-stats num">
                   {theirAgent.name} · {enc.theirKills}/{enc.theirDeaths}/{enc.theirAssists} · ACS{' '}
                   {enc.theirAcs.toFixed(0)}
+                  {enc.theirDamage ? ` · ${enc.theirDamage}dmg` : ''}
                 </span>
               </div>
 
@@ -102,6 +131,8 @@ interface PlayersViewProps {
   expandedPlayer: string | null;
   copiedId: string | null;
   assets: ValorantAssetMap;
+  getMemo: (puuid: string) => PlayerMemo | undefined;
+  onEditMemo: (puuid: string, name: string) => void;
   onToggleOnlyRepeats: (val: boolean) => void;
   onToggleExcludeParty: (val: boolean) => void;
   onPlayerSearchChange: (val: string) => void;
@@ -118,6 +149,8 @@ export function PlayersView({
   expandedPlayer,
   copiedId,
   assets,
+  getMemo,
+  onEditMemo,
   onToggleOnlyRepeats,
   onToggleExcludeParty,
   onPlayerSearchChange,
@@ -180,6 +213,8 @@ export function PlayersView({
               decidedEnemy > 0 ? Math.round((p.enemyWon / decidedEnemy) * 100) : 0;
             const isSkewed = decidedEnemy >= 2 && (enemyWinRate >= 70 || enemyLossRate >= 70);
             const encounters = p.encounters ?? [];
+            const prevNames = p.previousNames ?? [];
+            const memo = getMemo(p.puuid);
 
             return (
               <article
@@ -206,7 +241,21 @@ export function PlayersView({
                       {p.samePartyCount > 0 && (
                         <span className="party-pill num">파티 {p.samePartyCount}</span>
                       )}
+                      <button
+                        type="button"
+                        className={`memo-trigger-btn sm ${memo ? `has-memo tag-${memo.tag}` : ''}`}
+                        title={memo?.note || '개인 메모 추가'}
+                        onClick={() => onEditMemo(p.puuid, p.name)}
+                      >
+                        <BookmarkIcon size={11} />
+                        <span>{memo ? memo.tag : '메모'}</span>
+                      </button>
                     </div>
+                    {prevNames.length > 0 && (
+                      <div className="prev-names-row">
+                        <span className="prev-name-chip">이전: {prevNames.join(', ')}</span>
+                      </div>
+                    )}
                     <span className="player-item-tier">{p.latestTier}</span>
                   </div>
 
@@ -219,7 +268,7 @@ export function PlayersView({
                   >
                     {p.suspicionLevel !== 'none' ? (
                       <span className={`risk-pill ${p.suspicionLevel} num`}>
-                        {p.suspicionLevel === 'high' ? '의심' : '주의'} {p.suspicionScore}
+                        {p.suspicionLevel === 'high' ? '높음' : '주의'} {p.suspicionScore}
                       </span>
                     ) : (
                       <span className="met-pill repeat num">{p.met}회 조우</span>
@@ -281,7 +330,7 @@ export function PlayersView({
                   </div>
 
                   <div className="pm-cell pm-gauge">
-                    <span className="pm-label">의심도</span>
+                    <span className="pm-label">패턴 지수</span>
                     <div className="pm-gauge-wrap">
                       <div className="suspect-meter" aria-hidden="true">
                         <div
@@ -290,7 +339,7 @@ export function PlayersView({
                         />
                       </div>
                       <span className="pm-sub num">
-                        {p.suspicionLevel !== 'none' ? `${p.suspicionScore}점` : '정상'}
+                        {p.suspicionLevel !== 'none' ? `${p.suspicionScore}점` : '일반'}
                       </span>
                     </div>
                   </div>

@@ -1,4 +1,5 @@
-import type { AccountInfo, OverallSummary } from '../types';
+import type { AccountInfo, OverallSummary, PlayerMemo } from '../types';
+import { BookmarkIcon } from './Icons';
 
 interface WinRateRingProps {
   winRate: number;
@@ -43,22 +44,29 @@ function WinRateRing({ winRate }: WinRateRingProps) {
 
 interface ProfileCardProps {
   account: AccountInfo;
+  previousNames: string[];
   matchesCount: number;
   summary: OverallSummary;
   modeFilter: 'competitive' | 'all';
   isLoading: boolean;
+  memo?: PlayerMemo;
+  onEditMemo: (puuid: string, name: string) => void;
   onModeChange: (mode: 'competitive' | 'all') => void;
 }
 
 export function ProfileCard({
   account,
+  previousNames,
   matchesCount,
   summary,
   modeFilter,
   isLoading,
+  memo,
+  onEditMemo,
   onModeChange,
 }: ProfileCardProps) {
   const regionLabel = (account.region || 'kr').toUpperCase();
+  const fullName = `${account.name}#${account.tag}`;
 
   return (
     <section className="profile-card animate-rise">
@@ -68,11 +76,27 @@ export function ProfileCard({
             <h1 className="profile-name num">{account.name}</h1>
             <span className="profile-tag num">#{account.tag}</span>
             <span className="region-pill">{regionLabel}</span>
+            <button
+              type="button"
+              className={`memo-trigger-btn ${memo ? `has-memo tag-${memo.tag}` : ''}`}
+              title={memo?.note || '개인 메모 추가'}
+              onClick={() => onEditMemo(account.puuid, fullName)}
+            >
+              <BookmarkIcon size={13} />
+              <span>{memo ? memo.tag : '메모 추가'}</span>
+            </button>
           </div>
+
+          {previousNames.length > 0 && (
+            <div className="prev-names-row">
+              <span className="prev-name-chip">이전 닉네임: {previousNames.join(', ')}</span>
+            </div>
+          )}
+
           <p className="profile-meta">
             분석 <strong className="tabular">{matchesCount}경기</strong>
             {' · '}반복 조우 <strong className="tabular">{summary.repeatPlayersCount}명</strong>
-            {' · '}의심{' '}
+            {' · '}특이 조우{' '}
             <strong className={`tabular ${summary.suspiciousCount > 0 ? 'text-accent' : ''}`}>
               {summary.suspiciousCount}명
             </strong>

@@ -103,7 +103,7 @@ export function useValTracker() {
           const modeLabel = mode === 'competitive' ? '경쟁전' : '전체(데스매치 제외 분석)';
           setStatusMessage(
             appendMode
-              ? `${targetAccount.name}#${targetAccount.tag} — 이전 전적 포함 누적 ${data.matchesCount}경기 기준으로 어뷰징 · 조우 분석 완료`
+              ? `${targetAccount.name}#${targetAccount.tag} — 이전 전적 포함 누적 ${data.matchesCount}경기 기준으로 반복 조우 · 매치 통계 분석 완료`
               : `${targetAccount.name}#${targetAccount.tag} — ${modeLabel} ${data.matchesCount}경기 분석 완료`
           );
         }
@@ -163,6 +163,7 @@ export function useValTracker() {
           tag: accData.tag || cleanTag,
           region: accData.region || 'kr',
           account_level: accData.account_level,
+          previousNames: Array.isArray(accData.previousNames) ? accData.previousNames : undefined,
         };
         setAccount(loadedAccount);
         setRiotIdInput(`${loadedAccount.name}#${loadedAccount.tag}`);
@@ -258,7 +259,7 @@ export function useValTracker() {
   const handleCopyReport = useCallback(
     async (player: PlayerStat) => {
       if (!account) return;
-      const text = buildReportText(`${account.name}#${account.tag}`, player);
+      const text = buildReportText(`${account.name}#${account.tag}`, account.puuid, player);
       try {
         await navigator.clipboard.writeText(text);
         setCopiedId(player.puuid);
@@ -356,10 +357,19 @@ export function useValTracker() {
     };
   }, [matchesResult]);
 
+  const targetPreviousNames = useMemo(() => {
+    const merged = [
+      ...(matchesResult?.targetPreviousNames ?? []),
+      ...(account?.previousNames ?? []),
+    ];
+    return Array.from(new Set(merged.filter(Boolean)));
+  }, [account, matchesResult]);
+
   return {
     riotIdInput,
     setRiotIdInput,
     account,
+    targetPreviousNames,
     modeFilter,
     matchesResult,
     statusMessage,

@@ -1,5 +1,7 @@
 import type { AgentAsset, PlayerStat, TierAsset, ValorantAssetMap } from '../types';
 
+export const RIOT_SUPPORT_URL = 'https://support-valorant.riotgames.com/hc/ko/requests/new';
+
 const ASSETS_CACHE_KEY = 'val_tracker_assets_v1';
 const CACHE_TTL_MS = 24 * 60 * 60 * 1000;
 
@@ -133,23 +135,58 @@ export function formatDateTime(unixSec: number): string {
   return `${mm}/${dd} ${hh}:${mi}`;
 }
 
-export function buildReportText(targetLabel: string, player: PlayerStat): string {
+export function formatKstDateTime(unixSec: number): string {
+  if (!unixSec) return '-';
+  const d = new Date(unixSec * 1000);
+  const parts = new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Asia/Seoul',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
+    hour12: false,
+  }).formatToParts(d);
+  const get = (type: string) => parts.find((p) => p.type === type)?.value || '00';
+  return `${get('year')}-${get('month')}-${get('day')} ${get('hour')}:${get('minute')}`;
+}
+
+export function buildReportText(targetLabel: string, targetPuuid: string, player: PlayerStat): string {
   const lines = [
-    `[발로란트 어뷰징 의심 제보 요약]`,
-    `대상 검색 유저: ${targetLabel}`,
-    `의심 플레이어: ${player.name} (의심 점수: ${player.suspicionScore}/100)`,
-    `총 조우: ${player.met}회 (비파티 ${player.soloMet}회 | 아군 ${player.asAlly} / 적군 ${player.asEnemy})`,
+    `[VALORANT 경기 패턴 확인 / 공식 고객센터 참고 리포트]`,
+    `조회 계정: ${targetLabel} (PUUID: ${targetPuuid})`,
+    `대상 플레이어: ${player.name} (PUUID: ${player.puuid})`,
   ];
+  if (player.previousNames?.length) {
+    lines.push(`기록된 이전 닉네임: ${player.previousNames.join(', ')}`);
+  }
+  lines.push(
+    `조우 요약: 총 ${player.met}회 (비파티 ${player.soloMet}회 | 아군 ${player.allyWon}승 ${player.allyLost}패 / 적군 ${player.enemyWon}승 ${player.enemyLost}패)`,
+    `평균 ACS 비교: 아군일 때 ${player.asAlly > 0 ? player.acsAsAlly.toFixed(0) : '-'} vs 적군일 때 ${player.asEnemy > 0 ? player.acsAsEnemy.toFixed(0) : '-'} (전체 ${player.avgAcs.toFixed(0)})`
+  );
   if (player.suspicionReasons?.length) {
-    lines.push(`감지 사유: ${player.suspicionReasons.join(', ')}`);
+    lines.push(`참고 지표 (${player.suspicionScore}/100): ${player.suspicionReasons.join(' · ')}`);
   }
   if (player.encounters?.length) {
-    lines.push('--- 관련 매치 ---');
-    for (const enc of player.encounters.slice(0, 10)) {
+    lines.push('--- 관련 매치 (KST 기준) ---');
+    for (const enc of player.encounters.slice(0, 15)) {
+      const startKst = formatKstDateTime(enc.gameStart);
+      const endKst =
+        enc.gameStart && enc.gameLength
+          ? formatKstDateTime(enc.gameStart + enc.gameLength).slice(11)
+          : '';
+      const timeRange = endKst ? `${startKst}~${endKst} KST` : `${startKst} KST`;
+      const gapStr = enc.gapMinutes != null ? ` [+${enc.gapMinutes}분 뒤 재매칭]` : '';
+      const partyStr = enc.sameParty
+        ? '동일 파티'
+        : `솔로큐(파티ID 상이: ${enc.targetPartyId ? enc.targetPartyId.slice(0, 8) : '-'} vs ${enc.theirPartyId ? enc.theirPartyId.slice(0, 8) : '-'})`;
+      const dmgStr = enc.theirDamage ? ` · 피해량 ${enc.theirDamage}` : '';
+
       lines.push(
-        `• ${formatDateTime(enc.gameStart)} | ${enc.map} (${enc.roundsWon}:${enc.roundsLost}) | ${enc.relation} | 결과: ${enc.targetResult} | 상대 KDA: ${enc.theirKills}/${enc.theirDeaths}/${enc.theirAssists} (ACS ${enc.theirAcs}) | MatchID: ${enc.matchId}`
+        `• ${timeRange}${gapStr} | ${enc.map} (${enc.roundsWon}:${enc.roundsLost}) | ${enc.relation} (${partyStr}) | 내 결과: ${enc.targetResult} | 상대 KDA: ${enc.theirKills}/${enc.theirDeaths}/${enc.theirAssists} (ACS ${enc.theirAcs.toFixed(0)}${dmgStr}) | MatchID: ${enc.matchId}`
       );
     }
   }
+  lines.push(`라이엇 공식 고객센터: ${RIOT_SUPPORT_URL}`);
   return lines.join('\n');
 }
