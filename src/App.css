@@ -1262,6 +1262,43 @@
   border-top-color: var(--accent-ink);
 }
 
+.load-more-hint-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  max-width: 420px;
+  min-height: 44px;
+  padding: 10px 18px;
+  border-radius: var(--r-md);
+  background: var(--accent-soft);
+  border: 1px dashed rgba(58, 174, 234, 0.45);
+  font-size: 0.86rem;
+  font-weight: 700;
+  color: var(--accent-ink);
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.load-more-hint-btn:hover {
+  background: rgba(58, 174, 234, 0.16);
+  border-color: rgba(58, 174, 234, 0.65);
+}
+
+.load-more-end {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 10px 18px;
+  border-radius: 999px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--text-3);
+  text-align: center;
+}
+
 .empty-card {
   background: var(--surface);
   border: 1px solid var(--border);

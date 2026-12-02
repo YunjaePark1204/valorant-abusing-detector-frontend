@@ -216,8 +216,16 @@ function App() {
                       </div>
                     )}
 
-                    {tracker.matchesResult.hasMore && !tracker.highlightedPuuid && (
-                      <div className="load-more-wrap">
+                    <div className="load-more-wrap">
+                      {tracker.highlightedPuuid ? (
+                        <button
+                          type="button"
+                          className="load-more-hint-btn"
+                          onClick={() => tracker.selectFrequentPlayer(null)}
+                        >
+                          필터 해제하고 전체 매치 · 이전 전적 보기
+                        </button>
+                      ) : tracker.matchesResult.hasMore ? (
                         <button
                           type="button"
                           className="load-more-btn"
@@ -235,8 +243,13 @@ function App() {
                             </span>
                           )}
                         </button>
-                      </div>
-                    )}
+                      ) : tracker.matchesResult.matchesCount > 0 ? (
+                        <p className="load-more-end">
+                          불러올 수 있는 최근 전적을 모두 확인했습니다. (총{' '}
+                          {tracker.matchesResult.matchesCount}경기)
+                        </p>
+                      ) : null}
+                    </div>
                   </section>
                 )}
 
