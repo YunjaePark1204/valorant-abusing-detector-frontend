@@ -155,9 +155,13 @@ function App() {
                   summary={tracker.matchesResult.summary}
                   modeFilter={tracker.modeFilter}
                   isLoading={tracker.isLoading}
+                  isRefreshing={tracker.isRefreshing}
+                  fromCache={tracker.matchesResult.fromCache}
+                  lastSyncedAt={tracker.matchesResult.lastSyncedAt}
                   memo={memos.getMemo(tracker.account.puuid)}
                   onEditMemo={(puuid, name) => setEditingMemo({ puuid, name })}
                   onModeChange={tracker.handleModeChange}
+                  onRefresh={tracker.handleRefresh}
                 />
 
                 <SuspectPanel

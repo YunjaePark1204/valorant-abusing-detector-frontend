@@ -140,6 +140,8 @@ export interface MatchResult {
   details: string[] | null;
   players: PlayerStat[] | null;
   history: MatchSummary[] | null;
+  fromCache?: boolean;
+  lastSyncedAt?: number;
   fetchedNewCount?: number;
   nextStart?: number;
   hasMore?: boolean;

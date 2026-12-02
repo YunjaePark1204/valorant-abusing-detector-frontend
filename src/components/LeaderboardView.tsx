@@ -213,7 +213,7 @@ export function LeaderboardView({
       )}
 
       <p className="lb-footnote">
-        KR 상위 3,000명 닉네임은 매일 자동 스냅샷으로 누적되어 닉네임 변경 이력을 확인할 수 있습니다.
+        KR · AP · NA · EU · BR · LATAM 상위권 닉네임은 매일 시간대별 자동 스냅샷으로 누적되어 닉네임 변경 이력을 확인할 수 있습니다.
       </p>
     </section>
   );

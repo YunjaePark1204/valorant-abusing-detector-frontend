@@ -1,5 +1,6 @@
 import type { AccountInfo, OverallSummary, PlayerMemo } from '../types';
-import { BookmarkIcon } from './Icons';
+import { formatRelativeTime } from '../utils/valorantAssets';
+import { BookmarkIcon, RefreshIcon } from './Icons';
 
 interface WinRateRingProps {
   winRate: number;
@@ -49,9 +50,13 @@ interface ProfileCardProps {
   summary: OverallSummary;
   modeFilter: 'competitive' | 'all';
   isLoading: boolean;
+  isRefreshing: boolean;
+  fromCache?: boolean;
+  lastSyncedAt?: number;
   memo?: PlayerMemo;
   onEditMemo: (puuid: string, name: string) => void;
   onModeChange: (mode: 'competitive' | 'all') => void;
+  onRefresh: () => void;
 }
 
 export function ProfileCard({
@@ -61,9 +66,13 @@ export function ProfileCard({
   summary,
   modeFilter,
   isLoading,
+  isRefreshing,
+  fromCache,
+  lastSyncedAt,
   memo,
   onEditMemo,
   onModeChange,
+  onRefresh,
 }: ProfileCardProps) {
   const regionLabel = (account.region || 'kr').toUpperCase();
   const fullName = `${account.name}#${account.tag}`;
@@ -100,25 +109,44 @@ export function ProfileCard({
             <strong className={`tabular ${summary.suspiciousCount > 0 ? 'text-accent' : ''}`}>
               {summary.suspiciousCount}명
             </strong>
+            {lastSyncedAt ? (
+              <>
+                {' · '}
+                <span className="sync-time">마지막 갱신 {formatRelativeTime(lastSyncedAt)}</span>
+              </>
+            ) : null}
+            {fromCache && <span className="cache-pill">DB 캐시</span>}
           </p>
         </div>
 
-        <div className="mode-segment" role="group" aria-label="분석 모드 선택">
+        <div className="profile-controls">
+          <div className="mode-segment" role="group" aria-label="분석 모드 선택">
+            <button
+              type="button"
+              disabled={isLoading || isRefreshing}
+              className={`mode-seg-btn ${modeFilter === 'competitive' ? 'active' : ''}`}
+              onClick={() => onModeChange('competitive')}
+            >
+              경쟁전만 (추천)
+            </button>
+            <button
+              type="button"
+              disabled={isLoading || isRefreshing}
+              className={`mode-seg-btn ${modeFilter === 'all' ? 'active' : ''}`}
+              onClick={() => onModeChange('all')}
+            >
+              전체 모드
+            </button>
+          </div>
+
           <button
             type="button"
-            disabled={isLoading}
-            className={`mode-seg-btn ${modeFilter === 'competitive' ? 'active' : ''}`}
-            onClick={() => onModeChange('competitive')}
+            disabled={isLoading || isRefreshing}
+            className="refresh-btn"
+            onClick={onRefresh}
           >
-            경쟁전만 (추천)
-          </button>
-          <button
-            type="button"
-            disabled={isLoading}
-            className={`mode-seg-btn ${modeFilter === 'all' ? 'active' : ''}`}
-            onClick={() => onModeChange('all')}
-          >
-            전체 모드
+            <RefreshIcon size={15} className={`refresh-icon ${isRefreshing ? 'spinning' : ''}`} />
+            <span>{isRefreshing ? '갱신 중...' : '전적 갱신'}</span>
           </button>
         </div>
       </div>

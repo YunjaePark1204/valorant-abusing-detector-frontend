@@ -23,6 +23,7 @@ export function useValTracker() {
   const [statusType, setStatusType] = useState<StatusType>('info');
   const [isLoading, setIsLoading] = useState<boolean>(false);
   const [isLoadingMore, setIsLoadingMore] = useState<boolean>(false);
+  const [isRefreshing, setIsRefreshing] = useState<boolean>(false);
 
   const [activeTab, setActiveTab] = useState<TabId>('tracker');
   const [expandedMatches, setExpandedMatches] = useState<Record<string, boolean>>({});
@@ -57,11 +58,14 @@ export function useValTracker() {
       mode: 'competitive' | 'all',
       start = 0,
       limit = 60,
-      appendMode = false
+      appendMode = false,
+      refresh = false
     ) => {
       const region = (targetAccount.region || 'kr').toLowerCase();
       if (appendMode) {
         setIsLoadingMore(true);
+      } else if (refresh) {
+        setIsRefreshing(true);
       } else {
         setIsLoading(true);
         setStatusType('info');
@@ -73,11 +77,12 @@ export function useValTracker() {
       }
 
       try {
+        const refreshParam = refresh ? '&refresh=true' : '';
         const res = await fetch(
           getUrl(
             `/api/player/matches/${encodeURIComponent(
               targetAccount.puuid
-            )}?region=${encodeURIComponent(region)}&mode=${mode}&start=${start}&pages=${PAGE_BATCH}&limit=${limit}`
+            )}?region=${encodeURIComponent(region)}&mode=${mode}&start=${start}&pages=${PAGE_BATCH}&limit=${limit}${refreshParam}`
           )
         );
         const data: MatchResult & { error?: string } = await res.json();
@@ -91,7 +96,7 @@ export function useValTracker() {
         setMatchesResult(data);
         setHighlightedPuuid(null);
 
-        if (!appendMode && data.history && data.history.length > 0) {
+        if (!appendMode && !refresh && data.history && data.history.length > 0) {
           setExpandedMatches({ [data.history[0].matchId]: true });
         }
 
@@ -101,11 +106,23 @@ export function useValTracker() {
         } else {
           setStatusType('success');
           const modeLabel = mode === 'competitive' ? '경쟁전' : '전체(데스매치 제외 분석)';
-          setStatusMessage(
-            appendMode
-              ? `${targetAccount.name}#${targetAccount.tag} — 이전 전적 포함 누적 ${data.matchesCount}경기 기준으로 반복 조우 · 매치 통계 분석 완료`
-              : `${targetAccount.name}#${targetAccount.tag} — ${modeLabel} ${data.matchesCount}경기 분석 완료`
-          );
+          if (data.fromCache) {
+            setStatusMessage(
+              `${targetAccount.name}#${targetAccount.tag} — 저장된 ${modeLabel} ${data.matchesCount}경기를 빠르게 불러왔습니다. (최신 경기는 '전적 갱신' 클릭)`
+            );
+          } else if (refresh) {
+            setStatusMessage(
+              `${targetAccount.name}#${targetAccount.tag} — 최신 ${modeLabel} 전적 갱신 완료 (누적 ${data.matchesCount}경기)`
+            );
+          } else if (appendMode) {
+            setStatusMessage(
+              `${targetAccount.name}#${targetAccount.tag} — 이전 전적 포함 누적 ${data.matchesCount}경기 기준으로 반복 조우 · 매치 통계 분석 완료`
+            );
+          } else {
+            setStatusMessage(
+              `${targetAccount.name}#${targetAccount.tag} — ${modeLabel} ${data.matchesCount}경기 분석 완료`
+            );
+          }
         }
       } catch {
         setStatusType('error');
@@ -113,6 +130,7 @@ export function useValTracker() {
       } finally {
         setIsLoading(false);
         setIsLoadingMore(false);
+        setIsRefreshing(false);
       }
     },
     []
@@ -252,6 +270,12 @@ export function useValTracker() {
     fetchMatches(account, modeFilter, nextStart, nextLimit, true);
   }, [account, fetchMatches, isLoadingMore, matchesResult, modeFilter]);
 
+  const handleRefresh = useCallback(() => {
+    if (!account || isRefreshing || isLoading) return;
+    const targetLimit = Math.max(60, matchesResult?.matchesCount ?? 60);
+    fetchMatches(account, modeFilter, 0, targetLimit, false, true);
+  }, [account, fetchMatches, isLoading, isRefreshing, matchesResult, modeFilter]);
+
   const toggleMatch = useCallback((matchId: string) => {
     setExpandedMatches((prev) => ({ ...prev, [matchId]: !prev[matchId] }));
   }, []);
@@ -376,6 +400,7 @@ export function useValTracker() {
     statusType,
     isLoading,
     isLoadingMore,
+    isRefreshing,
     activeTab,
     setActiveTab,
     expandedMatches,
@@ -400,6 +425,7 @@ export function useValTracker() {
     reset,
     handleModeChange,
     handleLoadMore,
+    handleRefresh,
     handleCopyReport,
     jumpToPlayerDetail,
     frequentNonPartyPlayers,
